@@ -21,10 +21,10 @@ import {
     buildTypesTemplate,
     REACT_FILTERS,
     PAGINATION_TEMPLATES,
-    REACT_DETAILS_MODAL,
     buildApiTemplate,
     buildApiClientTemplate
 } from '../../templates/react/index';
+import { buildModalTemplate } from '../../templates/react/modal';
 import { QUERY_CLIENT } from '../../templates/react/query-client';
 import { USE_QUERY_HOOK } from '../../templates/react/use-query';
 import { APP_PROVIDERS } from '../../templates/react/providers';
@@ -757,7 +757,7 @@ export class TangibleStrategy implements GeneratorStrategy {
             );
 
             // Modal
-            addFile(`${module.name}Modal.tsx`, `${basePath}/${module.name}Modal.tsx`, replacePlaceholders(REACT_DETAILS_MODAL, config, module), 'typescript');
+            addFile(`${module.name}Modal.tsx`, `${basePath}/${module.name}Modal.tsx`, buildModalTemplate(config, module), 'typescript');
         });
 
         return files;
