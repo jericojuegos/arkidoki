@@ -425,11 +425,11 @@ export const CORE_CLASS_PHP = `<?php
 
 namespace Tangible\\{{PROJECT_NAMESPACE}}\\Core;
 
-use Tangible\\{{PROJECT_NAMESPACE}}\\Admin\\{{Module}} as Admin{{Module}};
+use Tangible\\{{PROJECT_NAMESPACE}}\\Admin\\{{Module}};
 use WP_Error;
 
 /**
- * {{Module}} class - manages {{module}} items.
+ * {{Module}} class - manages {{module}}.
  */
 class {{Module}} {
 
