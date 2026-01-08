@@ -57,6 +57,7 @@ export class TangibleStrategy implements GeneratorStrategy {
 
         // 2. Settings.php (includes/admin/Settings.php)
         // 2. Settings.php
+        let moduleUses = '';
         let moduleProperties = '';
         let moduleInstantiations = '';
         let moduleTabs = '';
@@ -65,8 +66,9 @@ export class TangibleStrategy implements GeneratorStrategy {
             const classProp = module.slug.replace(/-/g, '_'); // my_module
             const className = module.name; // MyModule
 
-            moduleProperties += `    public ${className} $${classProp};\n`;
-            moduleInstantiations += `        $this->${classProp} = new ${className}();\n`;
+            moduleUses += `use Tangible\\${config.projectNamespace}\\Admin\\Tabs\\${className}Tab;\n`;
+            moduleProperties += `    public ${className}Tab $${classProp}Tab;\n`;
+            moduleInstantiations += `        $this->${classProp}Tab = new ${className}Tab();\n`;
 
             moduleTabs += `                    '${module.slug}' => [
                         'title' => '${className}',
@@ -74,7 +76,7 @@ export class TangibleStrategy implements GeneratorStrategy {
                             'title'         => __( '${className}', '${config.projectSlug}' ),
                             'description'   => __( 'Manage ${module.slug}.', '${config.projectSlug}' ),
                         ],
-                        'callback' => [ $this->${classProp}, 'render' ],
+                        'callback' => [ $this->${classProp}Tab, 'render' ],
                     ],\n`;
         });
 
@@ -82,6 +84,7 @@ export class TangibleStrategy implements GeneratorStrategy {
             'Settings.php',
             '/includes/Admin/Settings.php',
             replacePlaceholders(SETTINGS_PHP, config)
+                .replace('// {{MODULE_USES}}', moduleUses)
                 .replace('// {{MODULE_PROPERTIES}}', moduleProperties)
                 .replace('// {{MODULE_INSTANTIATIONS}}', moduleInstantiations)
                 .replace('// {{MODULE_TABS}}', moduleTabs)
@@ -275,8 +278,8 @@ export class TangibleStrategy implements GeneratorStrategy {
 
             // Add Module PHP Class
             addFile(
-                `${module.name}.php`,
-                `/includes/Admin/${module.name}.php`,
+                `${module.name}Tab.php`,
+                `/includes/Admin/Tabs/${module.name}Tab.php`,
                 replacePlaceholders(MODULE_ADMIN_CLASS, config, module)
             );
 
