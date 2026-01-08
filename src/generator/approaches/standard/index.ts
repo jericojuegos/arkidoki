@@ -96,7 +96,8 @@ export class StandardStrategy implements GeneratorStrategy {
                 `${basePath}/${module.name}Pagination.scss`
             );
 
-            addFile(`${module.name}DetailsModal.tsx`, `${basePath}/${module.name}DetailsModal.tsx`, replacePlaceholders(REACT_DETAILS_MODAL, config, module), 'typescript');
+            // Modal
+            addFile(`${module.name}Modal.tsx`, `${basePath}/${module.name}Modal.tsx`, replacePlaceholders(REACT_DETAILS_MODAL, config, module), 'typescript');
         });
 
         return files;
