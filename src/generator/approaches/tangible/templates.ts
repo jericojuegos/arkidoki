@@ -55,12 +55,6 @@ class Plugin {
   public function load_includes() {
     include_once __DIR__ . '/includes/Admin/Settings.php';
     $this->settings = new \\Tangible\\{{PROJECT_NAMESPACE}}\\Admin\\Settings(self::$plugin);
-
-    // REST API
-    add_action('rest_api_init', function() {
-        $api = new \\Tangible\\{{PROJECT_NAMESPACE}}\\API\\RestAPI();
-        $api->register_endpoints();
-    });
   }
 }
 
@@ -82,20 +76,13 @@ class Settings {
     public function __construct() {
         // {{MODULE_INSTANTIATIONS}}
 
-        add_action( 'rest_api_init', [ $this, 'register_settings_endpoints' ] );
-    }
-
-    /**
-     * Register endpoints.
-     */
-    public function register_settings_endpoints() : void {
-        // require_once __DIR__ . '/endpoints/index.php'; // Example
+        $this->register_settings();
     }
 
     /**
      * @see https://docs.tangible.one/modules/plugin-framework/plugin-settings/
      */
-    public function register_settings_pages() : void {
+    public function register_settings() : void {
         \\tangible\\framework\\register_plugin_settings(
             Plugin::$plugin, 
             [
@@ -112,6 +99,21 @@ class Settings {
                 'css'  => Plugin::$plugin->assets_url . '/build/admin.min.css',
                 'js'   => Plugin::$plugin->assets_url . '/build/admin.min.js',
                 'tabs' => [
+                    'welcome' => [
+                        'title' => 'Welcome',
+                        'callback' => function() {
+                          ?>
+                            Hello, world.
+         
+                            <ul>
+                              <li>Plugin: <?php echo Plugin::$plugin->title; ?></li>
+                              <li>Version: <?php echo Plugin::$plugin->version; ?></li>
+                              <li>Assets URL: <?php echo Plugin::$plugin->assets_url; ?></li>                  
+                            </ul>
+         
+                          <?php
+                        }
+                    ],
                     // {{MODULE_TABS}}
                 ]
             ] 

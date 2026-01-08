@@ -71,8 +71,8 @@ export class TangibleStrategy implements GeneratorStrategy {
             moduleTabs += `                    '${module.slug}' => [
                         'title' => '${className}',
                         'title_section' => [
-                            'title'         => __( '${className}', '{{PLUGIN_SLUG}}' ),
-                            'description'   => __( 'Manage ${module.slug}.', '{{PLUGIN_SLUG}}' ),
+                            'title'         => __( '${className}', '${config.projectSlug}' ),
+                            'description'   => __( 'Manage ${module.slug}.', '${config.projectSlug}' ),
                         ],
                         'callback' => [ $this->${classProp}, 'render' ],
                     ],\n`;
