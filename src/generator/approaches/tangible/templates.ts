@@ -368,36 +368,277 @@ class SettingsEndpoint extends AbstractEndpoint {
 `;
 
 export const MODULE_ENDPOINT_PHP = `<?php
+/**
+ * {{Module}} REST API endpoints.
+ *
+ * @package Tangible\\{{PROJECT_NAMESPACE}}
+ */
 
 namespace Tangible\\{{PROJECT_NAMESPACE}}\\API\\Endpoints;
 
-use WP_REST_Request;
+use Tangible\\{{PROJECT_NAMESPACE}}\\Core\\{{Module}};
 
 class {{Module}}Endpoint extends AbstractEndpoint {
 
-    public function register_routes(): void {
-        register_rest_route( $this->namespace, '/{{module}}', [
-            'methods'             => 'GET',
-            'callback'            => [ $this, 'get_items' ],
-            'permission_callback' => [ $this, 'authorize' ],
-        ] );
+    /**
+	 * Register routes.
+	 */
+	public function register_routes() {
+
+		// Get all {{module}}.
+		register_rest_route(
+			$this->namespace,
+			'/{{module}}',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_{{module}}' ),
+				'permission_callback' => array( $this, 'authorize' ),
+			)
+		);
+
+        // Get single {{module}}.
+		register_rest_route(
+			$this->namespace,
+			'/{{module}}/(?P<id>[a-zA-Z0-9_]+)',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_{{moduleSingular}}' ),
+				'permission_callback' => array( $this, 'authorize' ),
+				'args'                => array(
+					'id' => array(
+						'validate_callback' => function( $param ) {
+							return is_string( $param ) && ! empty( $param );
+						},
+					),
+				),
+			)
+		);
+
+        // Create {{module}}.
+		register_rest_route(
+			$this->namespace,
+			'/{{module}}',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'create_{{module}}' ),
+				'permission_callback' => array( $this, 'authorize' ),
+				'args'                => array(
+					'name' => array(
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'url' => array(
+						'required'          => true,
+						'sanitize_callback' => 'esc_url_raw',
+					),
+					'api_key' => array(
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'type' => array(
+						'default'           => 'destination',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'auto_sync' => array(
+						'default' => true,
+					),
+				),
+			)
+		);
+
+        // Update {{module}}.
+		register_rest_route(
+			$this->namespace,
+			'/{{module}}/(?P<id>[a-zA-Z0-9_]+)',
+			array(
+				'methods'             => 'PUT',
+				'callback'            => array( $this, 'update_connection' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+				'args'                => array(
+					'id' => array(
+						'validate_callback' => function( $param ) {
+							return is_string( $param ) && ! empty( $param );
+						},
+					),
+				),
+			)
+		);
+
+        // Delete {{module}}.
+		register_rest_route(
+			$this->namespace,
+			'/{{module}}/(?P<id>[a-zA-Z0-9_]+)',
+			array(
+				'methods'             => 'DELETE',
+				'callback'            => array( $this, 'delete_{{module}}' ),
+				'permission_callback' => array( $this, 'authorize' ),
+				'args'                => array(
+					'id' => array(
+						'validate_callback' => function( $param ) {
+							return is_string( $param ) && ! empty( $param );
+						},
+					),
+				),
+			)
+		);
+	}
+
+    /**
+	 * Check permission.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return bool|\WP_Error
+	 */
+	public function check_permission( $request ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__( 'Sorry, you are not allowed to do that.', 'sitesync' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
+
+		return true;
+	}
+
+    /**
+     * Get all {{module}}.
+     *
+     * @param \\WP_REST_Request $request
+     * @return \\WP_REST_Response|\\WP_Error
+     */
+    public function get_{{module}}( $request ) {
+        $items = {{Module}}::instance()->get_all();
+        return $this->success( $items );
     }
 
-    public function get_items( WP_REST_Request $request ) {
-        // Sample data for {{Module}}
-        $items = [
-            [
-                'id'      => 1,
-                'name'    => 'Example {{Module}}',
-                'status'  => 'active',
-                'date'    => current_time( 'mysql' ),
-            ],
-        ];
+    /**
+     * Get single {{moduleSingular}}.
+     *
+     * @param \\WP_REST_Request $request
+     * @return \\WP_REST_Response|\\WP_Error
+     */
+    public function get_{{moduleSingular}}( $request ) {
+        $id = $request->get_param( 'id' );
+        $item = {{Module}}::instance()->get( $id );
 
-        return $this->success( [
-            'items' => $items,
-        ] );
+        if ( ! $item ) {
+            return $this->error( '{{ModuleSingular}} not found', 404 );
+        }
+
+        return $this->success( $item );
     }
+
+    /**
+	 * Create {{module}}.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response
+	 */
+	public function create_{{module}}( $request ) {
+		$args = array(
+			'name'      => $request->get_param( 'name' ),
+			'url'       => $request->get_param( 'url' ),
+			'api_key'   => $request->get_param( 'api_key' ),
+			'type'      => $request->get_param( 'type' ),
+			'auto_sync' => $request->get_param( 'auto_sync' ),
+		);
+
+		$result = Connections::instance()->create( $args );
+
+		if ( is_wp_error( $result ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => $result->get_error_message(),
+				),
+				400
+			);
+		}
+
+		\${{moduleSingular}} = {{Module}}::instance()->get( $result );
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'message' => __( '{{ModuleSingular}} created successfully.', '{{PROJECT_SLUG}}' ),
+				'data'    => $connection,
+			),
+			201
+		);
+	}
+
+    /**
+	 * Update {{moduleSingular}}.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response
+	 */
+	public function update_{{moduleSingular}}( $request ) {
+		$id = $request->get_param( 'id' );
+
+		$args = array();
+		$params = array( 'name', 'url', 'api_key', 'type', 'auto_sync', 'status' );
+
+		foreach ( $params as $param ) {
+			$value = $request->get_param( $param );
+			if ( $value !== null ) {
+				$args[ $param ] = $value;
+			}
+		}
+
+		$result = {{Module}}::instance()->update( $id, $args );
+
+		if ( is_wp_error( $result ) ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => $result->get_error_message(),
+				),
+				400
+			);
+		}
+
+		\${{moduleSingular}} = {{Module}}::instance()->get( $id );
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'message' => __( '{{ModuleSingular}} updated successfully.', '{{PROJECT_SLUG}}' ),
+				'data'    => \${{moduleSingular}},
+			),
+			200
+		);
+	}
+
+    /**
+	 * Delete {{moduleSingular}}.
+	 *
+	 * @param \WP_REST_Request $request Request object.
+	 * @return \WP_REST_Response
+	 */
+	public function delete_{{moduleSingular}}( $request ) {
+		$id = $request->get_param( 'id' );
+		$result = {{Module}}::instance()->delete( $id );
+
+		if ( ! $result ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( '{{ModuleSingular}} not found.', '{{PROJECT_SLUG}}' ),
+				),
+				404
+			);
+		}
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'message' => __( '{{ModuleSingular}} deleted successfully.', '{{PROJECT_SLUG}}' ),
+			),
+			200
+		);
+	}
 }
 `;
 

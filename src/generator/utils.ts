@@ -6,6 +6,7 @@ export const replacePlaceholders = (template: string, config: PluginConfig, modu
     // Global replacements
     content = content.replace(/{{PROJECT_NAME}}/g, config.projectName);
     content = content.replace(/{{PLUGIN_SLUG}}/g, config.projectSlug);
+    content = content.replace(/{{PROJECT_SLUG}}/g, config.projectSlug);
     content = content.replace(/{{PLUGIN_TITLE}}/g, config.pluginTitle);
     content = content.replace(/{{PROJECT_CONST}}/g, config.projectConst);
     content = content.replace(/{{PLUGIN_VERSION}}/g, config.pluginVersion);
