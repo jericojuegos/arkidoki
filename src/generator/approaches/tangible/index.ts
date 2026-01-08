@@ -397,26 +397,6 @@ export class TangibleStrategy implements GeneratorStrategy {
 		return uniqid( '{{module}}_' );
 	}`;
 
-                coreAdditionalHelpers = `
-    public function set_value( string $name, $value ) : void {
-        if ($name === 'repeater_tab') {
-            $data = is_string($value) ? json_decode(stripslashes($value), true) : $value;
-            if (is_array($data)) {
-                 $formatted = [];
-                 foreach ($data as $item_data) {
-                     if (empty($item_data['id'])) $item_data['id'] = $this->generate_id();
-                     $formatted[ $item_data['id'] ] = $item_data;
-                 }
-                 update_option( self::OPTION_NAME, $formatted, false );
-             }
-        }
-    }
-
-    public function get_value( string $name ) {
-        if ($name === 'repeater_tab') return $this->get_all_raw();
-        return '';
-    }`;
-
             } else if (storage === 'wp_options_single') {
                 coreConstants = `\t/**
 	 * Option name for storing {{module}} data.
@@ -591,15 +571,6 @@ export class TangibleStrategy implements GeneratorStrategy {
         global $wpdb;
         $table = Database::instance()->get_{{module}}_table();
         return $wpdb->get_results( "SELECT * FROM {$table} ORDER BY created_at DESC", ARRAY_A );
-    }`;
-
-                coreAdditionalHelpers = `
-    public function set_value( string $name, $value ) : void {
-        // Custom Table generic setter if needed for fields integration
-    }
-
-    public function get_value( string $name ) {
-        return '';
     }`;
 
             } else if (storage === 'post_meta') {
