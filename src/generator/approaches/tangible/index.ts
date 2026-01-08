@@ -398,8 +398,13 @@ export class TangibleStrategy implements GeneratorStrategy {
 		return is_array( $items ) ? $items : [];
 	}
 
+    /**
+     * Generate a globally unique ID.
+     *
+     * @return string
+     */
     private function generate_id(): string {
-		return uniqid( '{{module}}_' );
+		return '{{module}}_' . wp_generate_uuid4();
 	}`;
 
             } else if (storage === 'wp_options_single') {
