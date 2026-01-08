@@ -370,15 +370,20 @@ export class TangibleStrategy implements GeneratorStrategy {
 	}
 
 	/**
-	 * Get a single item by ID.
-	 *
-	 * @param string $id Item ID.
-	 * @return array|null Item data or null if not found.
-	 */
-	public function get( string $id ) {
-		$items = $this->get_all_raw();
-		return $items[ $id ] ?? null;
-	}
+     * Get a single {{ModuleSingular}} by ID.
+     *
+     * @param string $id {{ModuleSingular}} ID.
+     * @return array|null {{ModuleSingular}} data or null if not found.
+     */
+    public function get( string $id ) {
+        $${module.slug} = $this->get_all_raw();
+
+        if ( ! isset( $${module.slug}[ $id ] ) ) {
+            return null;
+        }
+
+        return $${module.slug}[ $id ];
+    }
 
     /**
 	 * Get all items.
