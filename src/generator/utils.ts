@@ -15,6 +15,9 @@ export const replacePlaceholders = (template: string, config: PluginConfig, modu
     content = content.replace(/{{AUTHOR_URI}}/g, config.authorUri);
     content = content.replace(/{{PROJECT_NAMESPACE}}/g, config.projectNamespace || config.projectName.replace(/[^a-zA-Z0-9]/g, ''));
 
+    const projectCamelSlug = config.projectSlug.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+    content = content.replace(/{{projectCamelSlug}}/g, projectCamelSlug);
+
     // Module replacements
     if (module) {
         const singularName = module.name.endsWith('s') ? module.name.slice(0, -1) : module.name;

@@ -197,7 +197,7 @@ class {{Module}}Tab {
 
         wp_localize_script(
             '{{PLUGIN_SLUG}}-{{module}}',
-            '{{projectSlug}}Data',
+            '{{projectCamelSlug}}Data',
             array(
                 'apiUrl'    => '{{PLUGIN_SLUG}}/v1', 
                 'nonce'     => wp_create_nonce( 'wp_rest' ),
