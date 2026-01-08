@@ -39,11 +39,20 @@ export type StorageType =
   | 'custom_table'
   | 'json_file';
 
+export interface ModuleFeatures {
+  creatable: boolean;  // Show "Create" button and create modal mode
+  editable: boolean;   // Show "Edit" action and edit modal mode
+  viewable: boolean;   // Show "View" action and view modal mode
+  deletable: boolean;  // Show "Delete" action
+  testable: boolean;   // Show "Test" action
+}
+
 export interface ModuleConfig {
   name: string; // "Logger", "Sync"
   slug: string; // "logger", "sync"
-  storage?: StorageType; // Added
+  storage?: StorageType;
   columns: ColumnConfig[];
+  features?: ModuleFeatures; // Optional for backward compatibility
 }
 
 export interface ColumnConfig {

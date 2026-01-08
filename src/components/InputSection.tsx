@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import type { PluginConfig, ColumnConfig } from '../types';
+import type { PluginConfig, ColumnConfig, ModuleFeatures, StorageType } from '../types';
 import { FeatureInfoIcon } from './FeatureInfoIcon';
 import { RuntimeStrategy } from './RuntimeStrategy';
+import { ModuleFeatureEditor } from './ModuleFeatureEditor';
 
 interface Props {
     config: PluginConfig;
@@ -70,6 +71,13 @@ export const InputSection: React.FC<Props> = ({ config, onChange }) => {
             modules: config.modules.filter(m => m.slug !== slug)
         });
         if (expandedModule === slug) setExpandedModule(null);
+    };
+
+    const handleUpdateModule = (slug: string, updates: Partial<{ storage: StorageType; features: ModuleFeatures }>) => {
+        const updatedModules = config.modules.map(mod =>
+            mod.slug === slug ? { ...mod, ...updates } : mod
+        );
+        onChange({ ...config, modules: updatedModules });
     };
 
     const handleAddColumn = (moduleSlug: string) => {
@@ -229,6 +237,13 @@ export const InputSection: React.FC<Props> = ({ config, onChange }) => {
 
                         {expandedModule === m.slug && (
                             <div className="module-schema-editor">
+                                <ModuleFeatureEditor
+                                    features={m.features}
+                                    onChange={(newFeatures) => handleUpdateModule(m.slug, { features: newFeatures })}
+                                />
+
+                                <hr style={{ border: '0', borderTop: '1px solid var(--border-color)', margin: '1rem 0' }} />
+
                                 <div className="form-group" style={{ marginBottom: '1rem' }}>
                                     <label style={{ fontSize: '0.85rem' }}>Data Storage</label>
                                     <select

@@ -38,7 +38,7 @@ export const DEFAULT_CONFIG: PluginConfig = {
             buttonLoading: false,
             emptyState: 'simple'
         },
-        dataFetching: 'none'
+        dataFetching: 'react-query'
     },
     buildApproach: 'tangible', // Default
     dependencies: {

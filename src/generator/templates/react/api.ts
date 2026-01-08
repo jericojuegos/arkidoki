@@ -40,6 +40,13 @@ export const {{module}}API = {
             method: 'DELETE',
         });
     },
+
+    test: async (id: string | number): Promise<any> => {
+        return await apiFetch({
+            path: \`\${API_BASE}/{{module}}/\${id}/test\`,
+            method: 'POST',
+        });
+    },
 };
 `;
     return replacePlaceholders(template, config, module);
