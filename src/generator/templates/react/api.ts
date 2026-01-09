@@ -5,7 +5,7 @@ export const buildApiTemplate = (config: PluginConfig, module: ModuleConfig): st
     const template = `import { apiFetch, API_BASE } from '../utils/api-client';
 import type { {{Module}}Response, {{ModuleSingular}}Response, {{ModuleSingular}} } from './types';
 
-export const {{module}}API = {
+export const {{module}}Api = {
     getAll: async (): Promise<{{Module}}Response> => {
         return await apiFetch({
             path: \`\${API_BASE}/{{module}}\`,
