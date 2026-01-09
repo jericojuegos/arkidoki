@@ -667,7 +667,6 @@ export const CORE_CLASS_PHP = `<?php
 
 namespace Tangible\\{{PROJECT_NAMESPACE}}\\Core;
 
-use Tangible\\{{PROJECT_NAMESPACE}}\\Admin\\{{Module}};
 use WP_Error;
 
 /**
