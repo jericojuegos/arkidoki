@@ -377,13 +377,15 @@ export const MODULE_ENDPOINT_PHP = `<?php
 namespace Tangible\\{{PROJECT_NAMESPACE}}\\API\\Endpoints;
 
 use Tangible\\{{PROJECT_NAMESPACE}}\\Core\\{{Module}};
+use WP_REST_Response;
+use WP_Error;
 
 class {{Module}}Endpoint extends AbstractEndpoint {
 
     /**
 	 * Register routes.
 	 */
-	public function register_routes() {
+	public function register_routes(): void {
 
 		// Get all {{module}}.
 		register_rest_route(
@@ -392,7 +394,7 @@ class {{Module}}Endpoint extends AbstractEndpoint {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_{{module}}' ),
-				'permission_callback' => array( $this, 'authorize' ),
+				'permission_callback' => array( $this, 'check_permission' ),
 			)
 		);
 
@@ -403,7 +405,7 @@ class {{Module}}Endpoint extends AbstractEndpoint {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_{{moduleSingular}}' ),
-				'permission_callback' => array( $this, 'authorize' ),
+				'permission_callback' => array( $this, 'check_permission' ),
 				'args'                => array(
 					'id' => array(
 						'validate_callback' => function( $param ) {
@@ -421,18 +423,18 @@ class {{Module}}Endpoint extends AbstractEndpoint {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'create_{{module}}' ),
-				'permission_callback' => array( $this, 'authorize' ),
+				'permission_callback' => array( $this, 'check_permission' ),
 				'args'                => array(
 					'name' => array(
-						'required'          => true,
+						'required'          => false,
 						'sanitize_callback' => 'sanitize_text_field',
 					),
 					'url' => array(
-						'required'          => true,
+						'required'          => false,
 						'sanitize_callback' => 'esc_url_raw',
 					),
 					'api_key' => array(
-						'required'          => true,
+						'required'          => false,
 						'sanitize_callback' => 'sanitize_text_field',
 					),
 					'type' => array(
@@ -441,6 +443,10 @@ class {{Module}}Endpoint extends AbstractEndpoint {
 					),
 					'auto_sync' => array(
 						'default' => true,
+					),
+                    'status' => array(
+						'default'           => 'active',
+						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
 			)
@@ -471,7 +477,7 @@ class {{Module}}Endpoint extends AbstractEndpoint {
 			array(
 				'methods'             => 'DELETE',
 				'callback'            => array( $this, 'delete_{{module}}' ),
-				'permission_callback' => array( $this, 'authorize' ),
+				'permission_callback' => array( $this, 'check_permission' ),
 				'args'                => array(
 					'id' => array(
 						'validate_callback' => function( $param ) {
@@ -509,7 +515,14 @@ class {{Module}}Endpoint extends AbstractEndpoint {
      */
     public function get_{{module}}( $request ) {
         $items = {{Module}}::instance()->get_all();
-        return $this->success( $items );
+        
+        return new WP_REST_Response(
+            array(
+                'success' => true,
+                'data'    => $items,
+            ),
+            200
+        );
     }
 
     /**
@@ -542,9 +555,10 @@ class {{Module}}Endpoint extends AbstractEndpoint {
 			'api_key'   => $request->get_param( 'api_key' ),
 			'type'      => $request->get_param( 'type' ),
 			'auto_sync' => $request->get_param( 'auto_sync' ),
+            'status'    => $request->get_param( 'status' ),
 		);
 
-		$result = Connections::instance()->create( $args );
+		$result = {{Module}}::instance()->create( $args );
 
 		if ( is_wp_error( $result ) ) {
 			return new \WP_REST_Response(
@@ -562,7 +576,7 @@ class {{Module}}Endpoint extends AbstractEndpoint {
 			array(
 				'success' => true,
 				'message' => __( '{{ModuleSingular}} created successfully.', '{{PROJECT_SLUG}}' ),
-				'data'    => $connection,
+				'data'    => \${{moduleSingular}},
 			),
 			201
 		);
